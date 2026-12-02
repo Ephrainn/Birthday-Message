@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Birthday Surprise! 🎂</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- Background Canvas for Advanced Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Background Decorations -->
+    <div id="photo-float-layer" class="photo-float-layer" aria-hidden="true"></div>
+    <div class="balloon-container">
+        <!-- Generated balloons will float up here, customized in CSS -->
+        <div class="balloon" style="left: 10%; animation-duration: 8s; animation-delay: 0s;"></div>
+        <div class="balloon"
+            style="left: 25%; animation-duration: 10s; animation-delay: 2s; background: var(--party-blue);"></div>
+        <div class="balloon"
+            style="left: 40%; animation-duration: 7s; animation-delay: 4s; background: var(--party-gold);"></div>
+        <div class="balloon" style="left: 60%; animation-duration: 11s; animation-delay: 1s;"></div>
+        <div class="balloon"
+            style="left: 75%; animation-duration: 9s; animation-delay: 3s; background: var(--party-blue);"></div>
+        <div class="balloon"
+            style="left: 90%; animation-duration: 12s; animation-delay: 5s; background: var(--party-gold);"></div>
+    </div>
+
+
+
+    <!-- Gift Box State -->
+    <div id="gift-box-container" class="gift-box-container hidden">
+        <div class="gift-box" id="gift-box">
+            <div class="gift-lid">
+                <div class="gift-bow"></div>
+            </div>
+            <div class="gift-body"></div>
+        </div>
+        <div
+            style="margin-top: 20px; background: rgba(255, 255, 255, 0.6); padding: 10px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.3);">
+            <p
+                style="margin: 0; font-family: 'Great Vibes', cursive; font-size: 2.8rem; font-weight: 800; color: black; text-align: center; line-height: 1.1;">
+                You have a surprise! 🎁<br>
+                <span
+                    style="font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; color: #333; opacity: 0.9; letter-spacing: 0.5px;">(Tap
+                    to open)</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Landing State -->
+    <div id="landing-page" class="landing-page hidden">
+        <h1 class="hero-title">Birthday Surprise!</h1>
+        <p class="hero-subtitle">Create a celebration they'll never forget.</p>
+        <button id="lets-go-btn" class="btn-primary">Let's Celebrate! 🎊</button>
+    </div>
+
+    <!-- Main Message Reveal State -->
+    <div id="main-container" class="modal-overlay hidden">
+        <div class="premium-card message-reveal-card">
+            <div class="card-front" id="card-front">
+                <div class="card-decoration top-left">🎉</div>
+                <div class="card-decoration top-right">🎈</div>
+                <span class="badge-surprise">Special Delivery 💌</span>
+                <h1 id="recipient-greeting" class="recipient-name" style="margin-top: 20px;">For Birthday Star!</h1>
+                <p style="color: #666; margin: 20px 0;">Someone left you a special message...</p>
+                <button id="open-card-btn" class="btn-primary" style="width: 100%;">Read Birthday Message ✨</button>
+            </div>
+
+            <div class="card-inside hidden" id="card-inside">
+                <div class="message-box">
+                    <h2 id="inside-greeting" class="greeting-title"></h2>
+                    <img id="memory-photo" src="" alt="Birthday Memory"
+                        style="width: 100%; border-radius: 8px; margin-bottom: 15px; display: none;">
+                    <p id="message-text" class="serif"></p>
+                    <p id="sender-display"
+                        style="text-align: right; margin-top: 15px; font-weight: 600; color: var(--party-orange);"></p>
+                </div>
+                <button src="" id="celebrate-more-btn" class="btn-primary"
+                    style="width: 100%; border-radius: 12px; font-size: 0.9rem; padding: 12px;">Thank you! ❤️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success View -->
+    <div id="success-view" class="success-view hidden">
+        <div class="popper-container" style="font-size: 5rem;">🥳</div>
+        <h1 class="success-heading">Happy Birthday! 🎉</h1>
+        <p style="font-size: 1.25rem; color: #666;">Wishing you a day filled with joy and blessings. God bless you!</p>
+    </div>
+
+    <!-- Creation Page -->
+    <div id="creation-page" class="modal-overlay hidden">
+        <div class="premium-card">
+            <h2 style="margin-bottom: 10px; font-size: 1.75rem;">Create Invite 🎂</h2>
+            <p style="color: #666; margin-bottom: 30px;">Spread the birthday cheer!</p>
+
+            <div class="form-group">
+                <label>Your name</label>
+                <input type="text" id="sender-name" placeholder="Who's the host?">
+            </div>
+
+            <div class="form-group">
+                <label>Birthday person</label>
+                <input type="text" id="recipient-name" placeholder="Who's getting older?">
+            </div>
+
+
+
+
+
+            <div class="form-group">
+                <label>Wishes</label>
+                <textarea id="custom-message" placeholder="Write something sweet..."></textarea>
+            </div>
+
+            <button id="copy-link-btn" class="btn-primary" style="width: 100%;">Copy Link 🔗</button>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+
+</html>
