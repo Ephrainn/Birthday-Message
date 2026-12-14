@@ -12,15 +12,6 @@ const openCardBtn = document.getElementById('open-card-btn');
 const cardFront = document.getElementById('card-front');
 const cardInside = document.getElementById('card-inside');
 const celebrateMoreBtn = document.getElementById('celebrate-more-btn');
-const uploadBtn = document.getElementById('upload-btn');
-const photoUpload = document.getElementById('photo-upload');
-const fileName = document.getElementById('file-name');
-const imagePreviewContainer = document.getElementById('image-preview-container');
-const imagePreviewList = document.getElementById('image-preview-list');
-const removeImageBtn = document.getElementById('remove-image');
-const photoUrlInput = document.getElementById('photo-url');
-
-let selectedPhotoData = [];
 
 // Data encoding helpers
 function encodeData(data) {
@@ -29,7 +20,6 @@ function encodeData(data) {
 
 function decodeData(str) {
     if (!str) return null;
-
     try {
         return JSON.parse(str);
     } catch (e) {
@@ -41,92 +31,15 @@ function decodeData(str) {
     }
 }
 
-function readFileAsDataUrl(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-    });
-}
-
-function showPhotoPreview(sources, label = 'Images ready') {
-    imagePreviewList.innerHTML = '';
-
-    if (sources.length > 0) {
-        sources.forEach((src) => {
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = 'Selected preview';
-            imagePreviewList.appendChild(img);
-        });
-        imagePreviewContainer.classList.remove('hidden');
-    } else {
-        imagePreviewContainer.classList.add('hidden');
-    }
-
-    fileName.textContent = label;
-}
-
-function clearPhotoSelection() {
-    selectedPhotoData = [];
-    imagePreviewList.innerHTML = '';
-    imagePreviewContainer.classList.add('hidden');
-    fileName.textContent = 'No file chosen';
-    photoUpload.value = '';
-}
-
-function renderFloatingPhotos(photoSources) {
-    const layer = document.getElementById('photo-float-layer');
-    if (!layer) return;
-
-    layer.innerHTML = '';
-
-    if (!photoSources.length) return;
-
-    photoSources.forEach((src, index) => {
-        const photo = document.createElement('img');
-        photo.className = 'floating-photo';
-        photo.src = src;
-        photo.alt = 'Floating memory';
-
-        const size = 90 + Math.random() * 80;
-        const left = 5 + Math.random() * 90;
-        const duration = 10 + Math.random() * 6;
-        const delay = (index % 4) * 0.4 + Math.random() * 1.2;
-        const rotation = Math.random() * 24 - 12;
-
-        photo.style.left = `${left}%`;
-        photo.style.width = `${size}px`;
-        photo.style.height = `${size}px`;
-        photo.style.animationDuration = `${duration}s`;
-        photo.style.animationDelay = `${delay}s`;
-        photo.style.transform = `rotate(${rotation}deg)`;
-
-        layer.appendChild(photo);
-    });
-}
-
 function renderMessage(data) {
     const giftBoxContainer = document.getElementById('gift-box-container');
     const giftBox = document.getElementById('gift-box');
-    const memoryPhoto = document.getElementById('memory-photo');
     const insideGreeting = document.getElementById('inside-greeting');
-    const photoSources = Array.isArray(data.photo) ? data.photo : data.photo ? [data.photo] : [];
 
     recipientGreeting.innerText = data.to ? `Special delivery for ${data.to}! 🎈` : 'For the Birthday Star!';
     insideGreeting.innerText = data.to ? `Happy Birthday, ${data.to}!` : 'Happy Birthday!';
     messageText.innerText = data.msg ? `"${data.msg}"` : 'Sending you the warmest birthday wishes for a fantastic year ahead! 🎂';
     senderDisplay.innerText = data.from ? `- ${data.from}` : '- Your Secret Admirer';
-
-    if (photoSources.length > 0) {
-        memoryPhoto.src = photoSources[0];
-        memoryPhoto.style.display = 'block';
-        renderFloatingPhotos(photoSources);
-    } else {
-        memoryPhoto.style.display = 'none';
-        renderFloatingPhotos([]);
-    }
 
     giftBoxContainer.classList.remove('hidden');
 
@@ -157,7 +70,7 @@ letsGoBtn.addEventListener('click', () => {
     createPage.classList.remove('hidden');
 });
 
-// Heartfelt reveal logic - Open Card
+// Card reveal
 openCardBtn.addEventListener('click', () => {
     cardFront.classList.add('hidden');
     cardInside.classList.remove('hidden');
@@ -170,51 +83,46 @@ celebrateMoreBtn.addEventListener('click', () => {
     startConfetti();
 });
 
-// Image upload handling
-uploadBtn.addEventListener('click', () => {
-    photoUpload.click();
-});
-
-photoUpload.addEventListener('change', async (event) => {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-
-    try {
-        const loadedPhotos = [];
-        for (const file of files) {
-            loadedPhotos.push(await readFileAsDataUrl(file));
-        }
-
-        selectedPhotoData = loadedPhotos;
-        showPhotoPreview(selectedPhotoData, files.length === 1 ? files[0].name : `${files.length} images selected`);
-    } catch (error) {
-        console.error('Unable to read image:', error);
-        clearPhotoSelection();
-    }
-});
-
-removeImageBtn.addEventListener('click', () => {
-    clearPhotoSelection();
-});
-
-// Link Generation
+// Copy link
 copyLinkBtn.addEventListener('click', () => {
     const payload = {
         from: document.getElementById('sender-name').value.trim(),
         to: document.getElementById('recipient-name').value.trim(),
-        photo: selectedPhotoData.length ? selectedPhotoData : (photoUrlInput.value.trim() ? photoUrlInput.value.trim() : []),
         msg: document.getElementById('custom-message').value.trim(),
     };
 
     const url = new URL(window.location.href);
     url.searchParams.set('v', encodeData(payload));
+    const finalUrl = url.toString();
 
-    navigator.clipboard.writeText(url.toString()).then(() => {
+    function onCopied() {
         const original = copyLinkBtn.innerText;
         copyLinkBtn.innerText = 'Copied! ✅';
         setTimeout(() => copyLinkBtn.innerText = original, 2000);
-    });
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalUrl).then(onCopied).catch(() => fallbackCopy(finalUrl, onCopied));
+    } else {
+        fallbackCopy(finalUrl, onCopied);
+    }
 });
+
+function fallbackCopy(text, onSuccess) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try {
+        document.execCommand('copy');
+        onSuccess();
+    } catch (err) {
+        alert('Could not copy automatically. Please copy this link manually:\n\n' + text);
+    }
+    document.body.removeChild(textarea);
+}
 
 // 3D Tilt Effect
 document.addEventListener('mousemove', (e) => {
